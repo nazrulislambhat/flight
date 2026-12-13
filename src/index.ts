@@ -27,7 +27,7 @@ export default {
       };
       return Response.json({ secrets, last });
     }
-    const authorised = !!env.RUN_KEY && url.searchParams.get("key") === env.RUN_KEY;
+    const authorised = !!env.RUN_KEY && (url.searchParams.get("key") ?? "").trim() === env.RUN_KEY.trim();
     if (url.pathname === "/run" && authorised) return Response.json(await run(env));
     if (url.pathname === "/test" && authorised) {
       await send(env, "✅ <b>Flight Watch is connected.</b>\nYou'll only hear from me when a flight matches your rules.");
