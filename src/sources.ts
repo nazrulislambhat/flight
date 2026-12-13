@@ -20,7 +20,7 @@ export async function scanDirectFares(env: Env, cfg: Config, months: string[]): 
       sorting: "price",
       limit: "1000",
     }).toString();
-    const res = await fetch(u, { headers: { "X-Access-Token": env.TRAVELPAYOUTS_TOKEN } });
+    const res = await fetch(u, { headers: { "X-Access-Token": env.TRAVELPAYOUTS_TOKEN ?? "" } });
     if (!res.ok) throw new SourceError("travelpayouts", `HTTP ${res.status}`);
     const body = (await res.json()) as { success?: boolean; data?: { departure_at: string; price: number }[]; error?: string };
     if (body.success === false) throw new SourceError("travelpayouts", body.error ?? "request failed");

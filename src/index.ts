@@ -58,8 +58,9 @@ export async function run(env: Env) {
   }
 
   // 1. Rank dates with the free cached scan.
+  // Travelpayouts is optional: without a token, the live checks just rotate through every date.
   let cached = new Map<string, number>();
-  try {
+  if (env.TRAVELPAYOUTS_TOKEN) try {
     const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
     cached = await scanDirectFares(env, cfg, months);
   } catch (e) {

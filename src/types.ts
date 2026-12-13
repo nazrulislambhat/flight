@@ -1,7 +1,7 @@
 export interface Env {
   FW: KVNamespace;
   SERPAPI_KEY: string;
-  TRAVELPAYOUTS_TOKEN: string;
+  TRAVELPAYOUTS_TOKEN?: string;
   TELEGRAM_BOT_TOKEN: string;
   TELEGRAM_CHAT_ID: string;
   /** Optional: lets you trigger a run by hand at /run?key=… */
