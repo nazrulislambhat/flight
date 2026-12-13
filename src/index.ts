@@ -52,6 +52,9 @@ export async function run(env: Env) {
     matches: 0,
     alerted: 0,
     cheapestPerSeat: null as null | { date: string; perSeat: number },
+    // Per date: flights Google returned, how many fit the stop/time rules, cheapest per seat of any flight.
+    seen: {} as Record<string, { flights: number; eligible: number; cheapestAnyPerSeat: number | null; nonstops: number }>,
+    travelpayoutsRows: 0,
     serpapiUsedThisMonth: 0,
     problems: [] as string[],
   };
@@ -74,6 +77,7 @@ export async function run(env: Env) {
   if (env.TRAVELPAYOUTS_TOKEN) try {
     const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
     cached = await scanDirectFares(env, cfg, months);
+    summary.travelpayoutsRows = cached.size;
   } catch (e) {
     await problem(env, today, "travelpayouts", "Travelpayouts scan failed", String(e));
     summary.problems.push(String(e));
@@ -99,15 +103,24 @@ export async function run(env: Env) {
       used++;
       await env.FW.put(usageKey, String(used), { expirationTtl: 60 * 60 * 24 * 40 });
       summary.checked.push(date);
+      const seats = cfg.party.adults + cfg.party.children;
+      const row = { flights: itineraries.length, eligible: 0, cheapestAnyPerSeat: null as number | null, nonstops: 0 };
       for (const it of itineraries) {
+        if ((it.flights?.length ?? 0) === 1) row.nonstops++;
+        if (typeof it.price === "number") {
+          const any = Math.round((it.price - cfg.infantFeeEstimate * cfg.party.infantsOnLap) / seats);
+          if (row.cheapestAnyPerSeat === null || any < row.cheapestAnyPerSeat) row.cheapestAnyPerSeat = any;
+        }
         const m = evaluate(it, date, cfg, link);
         if (m) matches.push(m);
         // Track the cheapest eligible seat price for /status, match or not.
         const probe = evaluate(it, date, { ...cfg, rules: { soloMaxPerSeat: Infinity, groupMaxPerSeat: Infinity } }, link);
+        if (probe) row.eligible++;
         if (probe && (!summary.cheapestPerSeat || probe.perSeat < summary.cheapestPerSeat.perSeat)) {
           summary.cheapestPerSeat = { date, perSeat: probe.perSeat };
         }
       }
+      summary.seen[date] = row;
     } catch (e) {
       if (e instanceof SourceError) {
         await problem(env, today, "serpapi", "Live flight search failed", e.message);
