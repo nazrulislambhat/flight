@@ -2,7 +2,7 @@
   "route": { "from": "BLR", "to": "SXR" },
   "dates": {
     "mode": "rolling",
-    "daysAhead": 60,
+    "daysAhead": 180,
     "from": "",
     "to": ""
   },
