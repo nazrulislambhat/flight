@@ -8,7 +8,7 @@ crons = ["17 3 * * *"]
 
 [[kv_namespaces]]
 binding = "FW"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "ebb79735c6134f5e8e81bdb1bdd8aa49"
 
 [vars]
 TELEGRAM_CHAT_ID = "8486363701"
