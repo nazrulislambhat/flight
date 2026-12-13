@@ -17,13 +17,24 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/status") {
-      return Response.json((await env.FW.get("last", "json")) ?? { message: "No run yet" });
+      const last = (await env.FW.get("last", "json")) ?? { message: "No run yet" };
+      // Only says whether each secret exists, never its value.
+      const secrets = {
+        SERPAPI_KEY: !!env.SERPAPI_KEY,
+        TELEGRAM_BOT_TOKEN: !!env.TELEGRAM_BOT_TOKEN,
+        RUN_KEY: !!env.RUN_KEY,
+        TRAVELPAYOUTS_TOKEN: !!env.TRAVELPAYOUTS_TOKEN,
+      };
+      return Response.json({ secrets, last });
     }
     const authorised = !!env.RUN_KEY && url.searchParams.get("key") === env.RUN_KEY;
     if (url.pathname === "/run" && authorised) return Response.json(await run(env));
     if (url.pathname === "/test" && authorised) {
       await send(env, "✅ <b>Flight Watch is connected.</b>\nYou'll only hear from me when a flight matches your rules.");
       return Response.json({ ok: true });
+    }
+    if (url.pathname === "/run" || url.pathname === "/test") {
+      return new Response(env.RUN_KEY ? "Wrong key: it doesn't match the RUN_KEY secret." : "RUN_KEY secret isn't set.", { status: 403 });
     }
     return new Response("Flight Watch", { status: 200 });
   },
