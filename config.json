@@ -1,0 +1,26 @@
+{
+  "route": { "from": "BLR", "to": "SXR" },
+  "dates": {
+    "mode": "rolling",
+    "daysAhead": 60,
+    "from": "",
+    "to": ""
+  },
+  "party": { "adults": 2, "children": 1, "infantsOnLap": 1 },
+  "infantFeeEstimate": 1500,
+  "rules": {
+    "soloMaxPerSeat": 10000,
+    "groupMaxPerSeat": 8000
+  },
+  "flights": {
+    "allowSamePlaneStop": true,
+    "samePlaneStopMaxMinutes": 60,
+    "maxJourneyMinutes": 300
+  },
+  "budget": {
+    "serpapiPerRun": 7,
+    "serpapiPerMonth": 240
+  },
+  "realertOnPriceDrop": true,
+  "currency": "INR"
+}
